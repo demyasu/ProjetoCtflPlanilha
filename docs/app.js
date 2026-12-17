@@ -134,6 +134,7 @@ function finishExam() {
   if (!state.startedAt) { toast('Inicie a prova primeiro.'); return; }
   clearInterval(state.timerId);
   state.finished = true;
+  document.querySelectorAll('#questions select,#questions input[type=\"checkbox\"]').forEach(el=>el.disabled=true);
   const qs = currentQuestions();
   const correct = qs.filter(q => normAnswers(state.answers[q.id]) === normAnswers(q.answer)).length;
   const pct = Math.round((correct / qs.length) * 1000) / 10;
