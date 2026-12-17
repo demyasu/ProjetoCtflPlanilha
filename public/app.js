@@ -29,10 +29,6 @@ async function api(path, options) {
   return r.json();
 }
 
-async function saveProgress() {
-  await saveProgress(state.progress);
-}
-
 function setView(view) {
   state.view = view;
   $$('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
@@ -52,6 +48,45 @@ function currentQuestions() { return state.data.exams[state.exam] || []; }
 
 function isMulti(q) {
   return /duas|two/i.test(q.select || '') || ((q.answer || '').replace(/\s/g,'').length > 1 && (q.answer || '').includes(','));
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function answeredCount() {
+  return currentQuestions().filter(q => {
+    const a = state.answers[q.id];
+    return a != null && String(a).trim() !== '';
+  }).length;
+}
+
+function updateProgressLabel() {
+  const total = currentQuestions().length;
+  const el = $('#progressLabel');
+  if (el) el.textContent = `${answeredCount()}/${total} respondidas`;
+}
+
+function startExam() {
+  if (state.finished) {
+    state.answers = {};
+    state.finished = false;
+    renderExam();
+  }
+  clearInterval(state.timerId);
+  state.startedAt = Date.now();
+  state.finished = false;
+  $$('#questions select, #questions input[type="checkbox"]').forEach(el => { el.disabled = false; });
+  $('#resultCard').style.display = 'none';
+  $('#reviewCard').classList.add('hidden');
+  $('#btnStart').classList.add('hidden');
+  $('#btnFinish').classList.remove('hidden');
+  updateTimer();
+  state.timerId = setInterval(updateTimer, 1000);
+  updateProgressLabel();
+  toast('Prova iniciada! Bom treino.');
 }
 
 function renderExam() {
@@ -181,9 +216,13 @@ function renderReview(mistakes) {
     list.innerHTML = '<div class="muted">Você não errou nenhuma questão neste simulado. Excelente!</div>';
   } else {
     list.innerHTML = mistakes.map(m => {
+      const split = v => String(v || '').toUpperCase().split(',').map(x => x.trim()).filter(Boolean);
+      const yoursSet = split(m.yours);
+      const correctSet = split(m.correct);
       const opts = Object.entries(m.options || {}).map(([l, text]) => {
-        const cls = l.toUpperCase() === m.correct ? 'right' : (l.toUpperCase() === m.yours ? 'wrong' : '');
-        return `<div class="opt ${cls}"><b class="${cls}">${l.toUpperCase()})</b> ${escapeHtml(text)}</div>`;
+        const L = l.toUpperCase();
+        const cls = correctSet.includes(L) ? 'right' : (yoursSet.includes(L) ? 'wrong' : '');
+        return `<div class="opt ${cls}"><b class="${cls}">${L})</b> ${escapeHtml(text)}</div>`;
       }).join('');
       return `<div class="review-item">
         <div class="rq">${m.num}. ${escapeHtml(m.statement)}</div>
@@ -265,7 +304,7 @@ async function loadProgress() {
   catch (e) { return {}; }
 }
 
-async function saveProgress(progress) {
+async function saveProgress(progress = state.progress) {
   if (!STATIC) return api('/api/progress', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(progress)
