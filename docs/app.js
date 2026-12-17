@@ -97,7 +97,7 @@ function renderExam() {
       state.answers[group.dataset.q] = vals.sort().join(',');
       updateProgressLabel();
     }));
-  }));
+  });
 
   updateProgressLabel();
   $('#resultCard').style.display = 'none';
