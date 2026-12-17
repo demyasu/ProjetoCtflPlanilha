@@ -1,0 +1,7 @@
+node_modules/
+data/progress.json
+.DS_Store
+*.log
+_patch*.js
+_verify.py
+_check2.js

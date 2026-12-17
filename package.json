@@ -1,0 +1,12 @@
+{
+  "name": "ctfl-treino-nodejs",
+  "version": "1.0.0",
+  "description": "Sistema de treino CTFL/ISTQB com simulados, timer, flashcards e dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "export": "node exportar_dados.js"
+  },
+  "keywords": ["ctfl", "istqb", "bstqb", "flashcards", "simulado"],
+  "license": "MIT"
+}
