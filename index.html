@@ -3,10 +3,143 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=docs/">
-  <title>CTFL Treino</title>
+  <title>CTFL Universe - Treino ISTQB/BSTQB</title>
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <p>Redirecionando para <a href="docs/">CTFL Treino</a>...</p>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">✦</div>
+      <div><h1>CTFL Universe</h1><p>ISTQB / BSTQB Training</p></div>
+    </div>
+    <nav class="nav">
+      <button data-view="dashboard" class="active">🌌 Dashboard</button>
+      <button data-view="simulado">📝 Simulados</button>
+      <button data-view="flashcards">🧠 Flashcards</button>
+      <button data-view="resumos">📚 Resumos</button>
+    </nav>
+    <div class="side-foot">
+      Meta oficial: <b style="color:var(--mango)">65% (26/40)</b><br>
+      Tempo: <b style="color:var(--cyan)">60 min</b> / 75 min não nativo<br>
+      Resultado do simulado aparece só ao finalizar.
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div><div class="eyebrow">Sistema de treino</div><h2 id="pageTitle">Dashboard</h2></div>
+      <div class="pill">Modo prova ativo</div>
+    </div>
+
+    <section id="view-dashboard">
+      <div class="grid cards">
+        <div class="card"><h3>MÉDIA GERAL</h3><div class="stat" id="statMedia">0<small>%</small></div><div class="bar"><span id="barMedia" style="width:0%"></span></div></div>
+        <div class="card"><h3>MELHOR SIMULADO</h3><div class="stat" id="statBest">0<small>%</small></div><div class="bar"><span id="barBest" style="width:0%"></span></div></div>
+        <div class="card"><h3>SIMULADOS FEITOS</h3><div class="stat" id="statCount">0</div><div class="muted">A + B concluídos</div></div>
+        <div class="card"><h3>PREVISÃO DE APROVAÇÃO</h3><div class="stat" id="statChance">—</div><div class="muted" id="statChanceLabel">Faça um simulado</div></div>
+      </div>
+      <div class="grid two" style="margin-top:18px">
+        <div class="card">
+          <h3>RESUMO POR SIMULADO</h3>
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead><tr class="muted"><th style="text-align:left;padding:8px">Prova</th><th>Acertos</th><th>%</th><th>Status</th></tr></thead>
+            <tbody id="dashRows"></tbody>
+          </table>
+          <div class="row" style="margin-top:18px">
+            <button class="btn secondary" id="btnReset">Zerar progresso</button>
+            <span class="muted">Dados salvos no servidor NodeJS.</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>COMO CHEGAR FORTE NA PROVA REAL</h3>
+          <div class="muted" style="line-height:1.9;font-size:13px">
+            • Estude os flashcards e marque os conceitos como <b style="color:var(--mango)">Sei</b>.<br>
+            • Faça os simulados A e B no modo prova, com timer de 60 min.<br>
+            • Mire <b style="color:var(--cyan)">≥ 80%</b> com folga de tempo para alta chance.<br>
+            • 70–79% = boa chance; 65–69% = margem de risco.<br>
+            • <b style="color:var(--mango)">65% (26/40)</b> é o corte oficial.
+          </div>
+          <div class="bar" style="margin-top:18px"><span style="width:65%;background:linear-gradient(90deg,var(--mango),var(--mango-dark))"></span></div>
+          <div class="muted" style="font-size:11px;margin-top:6px">Linha de corte: 65%</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-simulado" class="hidden">
+      <div class="exam-tabs">
+        <button data-exam="A" class="active">Simulado A</button>
+        <button data-exam="B">Simulado B</button>
+      </div>
+      <div class="timer-box">
+        <div><div class="muted">TEMPO RESTANTE</div><div class="timer" id="timer">60:00</div></div>
+        <div class="muted" id="progressLabel">0/40 respondidas</div>
+        <div class="row">
+          <button class="btn" id="btnStart">Iniciar prova</button>
+          <button class="btn danger hidden" id="btnFinish">Finalizar</button>
+          <button class="btn secondary" id="btnClear">Limpar</button>
+        </div>
+      </div>
+      <div class="card" id="resultCard" style="margin-bottom:16px;display:none">
+        <h3>RESULTADO FINAL</h3>
+        <div class="big-result" id="finalResult"></div>
+        <div class="muted" id="finalDetails"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn secondary" id="btnReview">Revisar meus erros</button>
+          <button class="btn" id="btnExportOds">Exportar ODS</button>
+          <button class="btn secondary" id="btnExportCobol">Relatório COBOL (.cob)</button>
+          <button class="btn secondary" id="btnExportRpt">Listagem (.rpt)</button>
+        </div>
+      </div>
+      <div class="card hidden" id="reviewCard" style="margin-bottom:16px">
+        <h3>REVISÃO DOS ERROS</h3>
+        <div id="reviewList"></div>
+      </div>
+      <div class="card" id="questions"></div>
+    </section>
+
+    <section id="view-flashcards" class="hidden">
+      <div class="grid two">
+        <div class="card">
+          <h3>FLASHCARD ATIVO</h3>
+          <div class="flashcard">
+            <div class="category" id="fcCategory"></div>
+            <div class="front" id="fcFront"></div>
+            <div class="back" id="fcBack"></div>
+          </div>
+          <div class="row flash-actions">
+            <button class="btn secondary" id="fcToggle">Mostrar resposta</button>
+            <button class="btn" id="fcKnow">Sei ✓</button>
+            <button class="btn danger" id="fcReview">Rever ⟳</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>PROGRESSO DOS FLASHARDS</h3>
+          <div class="stat" id="fcStats">0<small>/ 0 vistos</small></div>
+          <div class="bar"><span id="fcBar" style="width:0%"></span></div>
+          <div class="row" style="margin-top:18px">
+            <button class="btn secondary" id="fcPrev">Anterior</button>
+            <button class="btn secondary" id="fcNext">Próximo</button>
+            <button class="btn" id="fcRandom">Aleatório</button>
+          </div>
+          <p class="muted" style="font-size:12px;line-height:1.7;margin-top:16px">
+            Tente responder antes de clicar em “Mostrar resposta”. Marque <b style="color:#6dff9e">Sei</b> ou
+            <b style="color:var(--mango)">Rever</b> para montar sua revisão.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-resumos" class="hidden">
+      <div class="exam-tabs">
+        <button data-sum="syllabus" class="active">Syllabus CTFL 4.0 BR</button>
+        <button data-sum="resumao">Resumão CTFL - Thiago Andrade</button>
+      </div>
+      <div class="card"><h3>TEXTO DE APOIO EXTRAÍDO DOS PDFs</h3><pre class="summary" id="summaryText">Carregando…</pre></div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="./app.js"></script>
 </body>
 </html>
